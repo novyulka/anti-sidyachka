@@ -383,17 +383,35 @@
       display: flex; align-items: center; justify-content: center; gap: 24px;
       opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 10;
     }
+        #anim-container { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .yt-overlay {
+      position: absolute; inset: 0;
+      background: rgba(7, 15, 32, 0.42);
+      backdrop-filter: blur(2px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.22s ease; z-index: 10;
+    }
     .yt-overlay.visible { opacity: 1; pointer-events: auto; }
     .yt-btn {
-      width: 46px; height: 46px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28);
-      color: #ffffff; font-size: 20px;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
     .yt-btn.main-play {
-      width: 58px; height: 58px; background: rgba(56, 189, 248, 0.85);
-      border-color: #7dd3fc; color: #061326; font-size: 22px;
+      width: 58px; height: 58px;
+      background: rgba(56, 189, 248, 0.25);
+      border: 1.5px solid rgba(125, 211, 252, 0.65);
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
+    .yt-btn:active { transform: scale(0.9); background: rgba(56, 189, 248, 0.45); }
 
     .exercise-card {
       background: var(--card-bg);
@@ -732,16 +750,22 @@
         <div class="progress-fill" id="progress-fill"></div>
       </div>
 
-      <div class="anim-stage" onclick="showControls()">
+            <div class="anim-stage" onclick="toggleControls()">
         <span class="place-badge" id="ex-place">Сидя на стуле</span>
-
         <span class="corner-timer" id="timer-display">00:45</span>
 
-        <div class="yt-overlay" id="yt-overlay">
-          <button class="yt-btn" onclick="event.stopPropagation(); prevExercise();" title="Назад">⏮</button>
-          <button class="yt-btn main-play" id="btn-toggle" onclick="event.stopPropagation(); toggleTimer();" title="Пауза">⏸</button>
-          <button class="yt-btn" onclick="event.stopPropagation(); nextExercise();" title="Дальше">⏭</button>
+        <div class="yt-overlay" id="yt-overlay" onclick="event.stopPropagation(); toggleControls();">
+          <button class="yt-btn" onclick="event.stopPropagation(); prevExercise();" title="Назад">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="yt-btn main-play" id="btn-toggle" onclick="event.stopPropagation(); toggleTimer();" title="Пауза">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>
+          </button>
+          <button class="yt-btn" onclick="event.stopPropagation(); nextExercise();" title="Дальше">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
         </div>
+
 
         <div id="anim-container"></div>
         <span class="breath-hint">Нажмите на видео для управления • Двигайтесь плавно</span>
@@ -1046,7 +1070,7 @@
 
       timeLeft = ex.duration;
       isPaused = false;
-      document.getElementById('btn-toggle').innerText = 'Пауза';
+      document.getElementById('btn-toggle').innerHTML = ICON_PAUSE;
       renderTime();
       startCountdown();
     }
@@ -1071,7 +1095,20 @@
       }, 1000);
     }
 
-        var hideControlsTimer = null;
+            var hideControlsTimer = null;
+    var ICON_PAUSE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>';
+    var ICON_PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+
+    function toggleControls() {
+      var overlay = document.getElementById('yt-overlay');
+      if (!overlay) return;
+      if (overlay.classList.contains('visible')) {
+        overlay.classList.remove('visible');
+        clearTimeout(hideControlsTimer);
+      } else {
+        showControls();
+      }
+    }
 
     function showControls() {
       var overlay = document.getElementById('yt-overlay');
@@ -1082,18 +1119,19 @@
         if (!isPaused) {
           overlay.classList.remove('visible');
         }
-      }, 2800);
+      }, 3000);
     }
 
     function toggleTimer() {
       isPaused = !isPaused;
-      document.getElementById('btn-toggle').innerText = isPaused ? '▶' : '⏸';
+      document.getElementById('btn-toggle').innerHTML = isPaused ? ICON_PLAY : ICON_PAUSE;
       var vid = document.querySelector('#anim-container video');
       if (vid) {
         if (isPaused) vid.pause(); else vid.play();
       }
       showControls();
     }
+
 
     
     function prevExercise() {
