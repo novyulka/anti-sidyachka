@@ -758,7 +758,7 @@
           <p id="ex-feel">Ощущения в теле</p>
         </div>
       </div>
-
+    </div>
     <div id="screen-finish" class="screen">
      <button class="back-btn" style="margin-bottom: 12px;" onclick="goHome()">← Назад</button>
       <div class="finish-box">
@@ -1071,10 +1071,30 @@
       }, 1000);
     }
 
+        var hideControlsTimer = null;
+
+    function showControls() {
+      var overlay = document.getElementById('yt-overlay');
+      if (!overlay) return;
+      overlay.classList.add('visible');
+      clearTimeout(hideControlsTimer);
+      hideControlsTimer = setTimeout(function() {
+        if (!isPaused) {
+          overlay.classList.remove('visible');
+        }
+      }, 2800);
+    }
+
     function toggleTimer() {
       isPaused = !isPaused;
-      document.getElementById('btn-toggle').innerText = isPaused ? 'Продолжить' : 'Пауза';
+      document.getElementById('btn-toggle').innerText = isPaused ? '▶' : '⏸';
+      var vid = document.querySelector('#anim-container video');
+      if (vid) {
+        if (isPaused) vid.pause(); else vid.play();
+      }
+      showControls();
     }
+
     
     function prevExercise() {
       clearInterval(timerInterval);
