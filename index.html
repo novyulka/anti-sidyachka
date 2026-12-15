@@ -367,14 +367,44 @@
       0%, 100% { transform: rotate(-6deg); }
       50% { transform: rotate(18deg); }
     }
+    
+    .anim-stage { cursor: pointer; }
+    .corner-timer {
+      position: absolute; top: 10px; right: 12px;
+      background: rgba(11, 22, 44, 0.78); backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 5px 11px; border-radius: 12px;
+      font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums;
+      color: #ffffff; z-index: 4;
+    }
+    .yt-overlay {
+      position: absolute; inset: 0;
+      background: rgba(7, 15, 32, 0.55); backdrop-filter: blur(3px);
+      display: flex; align-items: center; justify-content: center; gap: 24px;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 10;
+    }
+    .yt-overlay.visible { opacity: 1; pointer-events: auto; }
+    .yt-btn {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff; font-size: 20px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .yt-btn.main-play {
+      width: 58px; height: 58px; background: rgba(56, 189, 248, 0.85);
+      border-color: #7dd3fc; color: #061326; font-size: 22px;
+    }
 
     .exercise-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 22px;
-      padding: 18px;
-      margin-bottom: 16px;
+      border-radius: 20px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
+
 
     .exercise-card h2 {
       font-size: 19px;
@@ -692,19 +722,18 @@
       </div>
     </div>
 
-    <div id="screen-workout" class="screen">
-      <div class="workout-top">
-        <button class="back-btn" onclick="prevExercise()">← Назад</button>
-        <div class="step-indicator" id="step-indicator">Упражнение 1 из 3</div>
-      </div>
-
-      <div class="progress-bar">
-        <div class="progress-fill" id="progress-fill"></div>
-      </div>
-
-      <div class="anim-stage">
+          <div class="anim-stage" onclick="showControls()">
         <span class="place-badge" id="ex-place">Сидя на стуле</span>
+        <span class="corner-timer" id="timer-display">00:45</span>
+
+        <div class="yt-overlay" id="yt-overlay">
+          <button class="yt-btn" onclick="event.stopPropagation(); prevExercise();" title="Назад">⏮</button>
+          <button class="yt-btn main-play" id="btn-toggle" onclick="event.stopPropagation(); toggleTimer();" title="Пауза">⏸</button>
+          <button class="yt-btn" onclick="event.stopPropagation(); nextExercise();" title="Дальше">⏭</button>
+        </div>
+
         <div id="anim-container"></div>
+        <span class="breath-hint">Нажмите на видео для управления • Двигайтесь плавно</span>
       </div>
 
       <div class="exercise-card">
@@ -718,19 +747,6 @@
           <p id="ex-feel">Ощущения в теле</p>
         </div>
       </div>
-
-      <div class="timer-panel">
-        <div>
-          <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Осталось</div>
-          <div class="timer-display" id="timer-display">00:45</div>
-        </div>
-        <div class="timer-controls">
-          <button class="btn-secondary" onclick="prevExercise()">← Назад</button>
-          <button class="btn-primary" id="btn-toggle" onclick="toggleTimer()">Пауза</button>
-          <button class="btn-secondary" onclick="nextExercise()">Дальше →</button>
-        </div>
-      </div>
-    </div>
 
     <div id="screen-finish" class="screen">
      <button class="back-btn" style="margin-bottom: 12px;" onclick="goHome()">← Назад</button>
