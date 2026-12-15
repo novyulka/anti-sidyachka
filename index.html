@@ -1166,17 +1166,42 @@
       switchTab('home');
     }
 
-            function shareApp() {
+         function shareApp() {
       var host = "https://" + "t.me";
       var appUrl = host + "/anti_sidyachka_tg_bot" + "/app";
-      var msg = "Держи классное бесплатное приложение в Телеграме — 2-минутные разминки от застоя спины и шеи прямо за столом, без коврика и подписок!";
-      var shareLink = host + "/share/url?url=" + encodeURIComponent(appUrl) + "&text=" + encodeURIComponent(msg);
-      if (tg && tg.openTelegramLink) {
-        tg.openTelegramLink(shareLink);
-      } else {
-        window.open(shareLink, '_blank');
+      var fullText = "Держи классное бесплатное приложение в Телеграме — 2-минутные разминки от застоя спины и шеи прямо за столом, без коврика и подписок!\n" + appUrl;
+
+      var tempInput = document.createElement("textarea");
+      tempInput.value = fullText;
+      tempInput.style.position = "fixed";
+      tempInput.style.opacity = "0";
+      document.body.appendChild(tempInput);
+      tempInput.focus();
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+      } catch (err) {}
+      document.body.removeChild(tempInput);
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullText).catch(function() {});
+      }
+
+      var btn = document.querySelector(".share-btn");
+      if (btn) {
+        btn.innerText = "✅ Ссылка скопирована! Вставьте её в чат";
+        btn.style.background = "linear-gradient(135deg, #10b981, #34d399)";
+        setTimeout(function() {
+          btn.innerText = "📤 Отправить коллеге, который много сидит";
+          btn.style.background = "";
+        }, 3500);
+      }
+
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred("success");
       }
     }
+
 
 
 </script>
