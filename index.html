@@ -719,11 +719,22 @@
           </div>
           <div class="arrow-btn">→</div>
         </div>
-      </div>
+            </div>
     </div>
 
-          <div class="anim-stage" onclick="showControls()">
+    <div id="screen-workout" class="screen">
+      <div class="workout-top">
+        <button class="back-btn" onclick="exitWorkout()">← Назад</button>
+        <div class="step-indicator" id="step-indicator">Упражнение 1 из 3</div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="anim-stage" onclick="showControls()">
         <span class="place-badge" id="ex-place">Сидя на стуле</span>
+
         <span class="corner-timer" id="timer-display">00:45</span>
 
         <div class="yt-overlay" id="yt-overlay">
