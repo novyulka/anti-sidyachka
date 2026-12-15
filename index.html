@@ -754,7 +754,7 @@
         <span class="place-badge" id="ex-place">Сидя на стуле</span>
         <span class="corner-timer" id="timer-display">00:45</span>
 
-        <div class="yt-overlay" id="yt-overlay" onclick="event.stopPropagation(); toggleControls();">
+            <div class="yt-overlay" id="yt-overlay" onclick="event.stopPropagation(); toggleControls();">
           <button class="yt-btn" onclick="event.stopPropagation(); prevExercise();" title="Назад">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
@@ -1099,7 +1099,7 @@
     var ICON_PAUSE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.5"/><rect x="14" y="4" width="4" height="16" rx="1.5"/></svg>';
     var ICON_PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
 
-    function toggleControls() {
+       function toggleControls() {
       var overlay = document.getElementById('yt-overlay');
       if (!overlay) return;
       if (overlay.classList.contains('visible')) {
@@ -1109,6 +1109,7 @@
         showControls();
       }
     }
+
 
     function showControls() {
       var overlay = document.getElementById('yt-overlay');
