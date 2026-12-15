@@ -1166,16 +1166,18 @@
       switchTab('home');
     }
 
-        function shareApp() {
-      var text = encodeURIComponent("Держи классное бесплатное приложение в Телеграме — 2-минутные разминки от застоя спины и шеи прямо за столом, без коврика и подписок!");
-      var url = encodeURIComponent("https://t.me");
-      var shareLink = "https://t.me" + url + "&text=" + text;
+            function shareApp() {
+      var host = "https://" + "t.me";
+      var appUrl = host + "/anti_sidyachka_tg_bot" + "/app";
+      var msg = "Держи классное бесплатное приложение в Телеграме — 2-минутные разминки от застоя спины и шеи прямо за столом, без коврика и подписок!";
+      var shareLink = host + "/share/url?url=" + encodeURIComponent(appUrl) + "&text=" + encodeURIComponent(msg);
       if (tg && tg.openTelegramLink) {
         tg.openTelegramLink(shareLink);
       } else {
         window.open(shareLink, '_blank');
       }
     }
+
 
 </script>
 </body>
