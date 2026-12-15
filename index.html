@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Анти-сидячка — Мягкие разминки</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-deep: #0b162c;
+      --bg-gradient: linear-gradient(165deg, #0d1b36 0%, #13284c 55%, #0a1428 100%);
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --card-border: rgba(148, 197, 255, 0.14);
+      --card-active: rgba(56, 189, 248, 0.14);
+      --accent: #38bdf8;
+      --accent-soft: #7dd3fc;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --mint: #34d399;
+      --text-main: #f0f6ff;
+      --text-muted: #94b0d6;
+      --nav-bg: rgba(10, 20, 40, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-gradient);
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 92px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .greeting h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .greeting p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .streak-badge {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 8px 12px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-soft);
+      white-space: nowrap;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-banner-text h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #ffffff;
+    }
+
+    .hero-banner-text p {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #c5dcf8;
+    }
+
+    .hero-pill {
+      background: var(--accent);
+      color: #071326;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .section-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .zones-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .zone-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .zone-card:active {
+      transform: scale(0.98);
+      background: var(--card-active);
+      border-color: var(--accent);
+    }
+
+    .zone-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .zone-info {
+      flex: 1;
+    }
+
+    .zone-info h3 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .zone-info p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .zone-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent-soft);
+      font-weight: 500;
+    }
+
+    .arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-soft);
+      font-size: 16px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .workout-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .back-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .step-indicator {
+      font-size: 13px;
+      color: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #38bdf8);
+      width: 33%;
+      transition: width 0.3s ease;
+    }
+
+    .anim-stage {
+      background: radial-gradient(circle at center, rgba(37, 99, 235, 0.25) 0%, rgba(11, 22, 44, 0.6) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      height: 210px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .place-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(11, 22, 44, 0.75);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      color: var(--accent-soft);
+    }
+
+    .breath-hint {
+      position: absolute;
+      bottom: 10px;
+      font-size: 12px;
+      color: var(--accent-soft);
+      opacity: 0.85;
+      animation: breathText 6s infinite ease-in-out;
+    }
+
+    @keyframes breathText {
+      0%, 100% { opacity: 0.45; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+
+    .pulse-zone {
+      animation: zoneGlow 2.4s infinite ease-in-out;
+    }
+    @keyframes zoneGlow {
+      0%, 100% { opacity: 0.35; r: 10; }
+      50% { opacity: 0.9; r: 16; }
+    }
+
+    .anim-pelvis {
+      transform-origin: 100px 115px;
+      animation: pelvisTilt 4.5s infinite ease-in-out;
+    }
+    @keyframes pelvisTilt {
+      0%, 100% { transform: rotate(-8deg); }
+      50% { transform: rotate(10deg); }
+    }
+
+    .anim-desk-stretch {
+      transform-origin: 135px 95px;
+      animation: deskLean 5s infinite ease-in-out;
+    }
+    @keyframes deskLean {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-14deg) translateY(6px); }
+    }
+
+    .anim-knee {
+      transform-origin: 95px 110px;
+      animation: kneeLift 4s infinite ease-in-out;
+    }
+    @keyframes kneeLift {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-38deg); }
+    }
+
+    .anim-wings {
+      transform-origin: 100px 80px;
+      animation: openWings 5s infinite ease-in-out;
+    }
+    @keyframes openWings {
+      0%, 100% { transform: scaleX(0.75); }
+      50% { transform: scaleX(1.22); }
+    }
+
+    .anim-shoulders {
+      animation: shoulderRoll 4.5s infinite ease-in-out;
+    }
+    @keyframes shoulderRoll {
+      0%, 100% { transform: translate(0, 0); }
+      30% { transform: translate(0, -10px); }
+      65% { transform: translate(4px, 4px); }
+    }
+
+    .anim-neck-slide {
+      animation: neckRetract 4.5s infinite ease-in-out;
+    }
+    @keyframes neckRetract {
+      0%, 100% { transform: translateX(7px); }
+      50% { transform: translateX(-4px); }
+    }
+
+    .anim-head-tilt {
+      transform-origin: 100px 68px;
+      animation: headTilt 5s infinite ease-in-out;
+    }
+    @keyframes headTilt {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(18deg); }
+    }
+
+    .exercise-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .exercise-card h2 {
+      font-size: 19px;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .cue-box {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .cue-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent-soft);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .cue-box p {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #e2eeff;
+    }
+
+    .cue-box.feeling {
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+    }
+
+    .cue-box.feeling .cue-label {
+      color: var(--mint);
+    }
+
+    .timer-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10, 22, 46, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 20px;
+      padding: 14px 18px;
+      gap: 12px;
+    }
+
+    .timer-display {
+      font-size: 32px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-main);
+      border: 1px solid var(--card-border);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .finish-box {
+      text-align: center;
+      padding: 28px 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      margin-top: 12px;
+    }
+
+    .finish-emoji {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .finish-box h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .finish-box p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .share-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #061326;
+      font-weight: 700;
+      border: none;
+      padding: 14px;
+      border-radius: 16px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .gear-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .gear-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .gear-card h3 {
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .gear-badge {
+      font-size: 11px;
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--mint);
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .gear-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .gear-link {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-soft);
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .info-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #dceaff;
+    }
+
+    .info-card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: var(--accent-soft);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+      z-index: 100;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 4px 12px;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="screen-home" class="screen active">
+      <div class="header">
+        <div class="greeting">
+          <h1 id="user-greeting">Привет! 👋</h1>
+          <p>3 минуты без коврика — и спина скажет спасибо</p>
+        </div>
+        <div class="streak-badge" title="Дней с разминкой">
+          <span>💧</span>
+          <span id="streak-count">0 дн.</span>
+        </div>
+      </div>
+
+       <div class="hero-banner">
+       <div class="hero-banner-text">
+          <h2>Нет времени выбирать?</h2>
+          <p>Экспресс-микс на всё тело: шея, лопатки и поясница за 2 минуты.</p>
+        </div>
+        <button class="hero-pill" onclick="startZone('express')">Экспресс 2 мин</button>
+      </div>
+
+
+      <div class="section-title">Где сейчас тянет или затекло?</div>
+
+      <div class="zones-list">
+        <div class="zone-card" onclick="startZone('lower_back')">
+                    <div class="zone-icon" style="border-radius: 50%; background: #091326; box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);">
+            <svg width="38" height="38" viewBox="0 0 42 42">
+              <circle cx="21" cy="21" r="15" stroke="#1e293b" stroke-width="4.5" fill="none"/>
+              <path d="M21 6 A15 15 0 1 1 8 28" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <circle cx="21" cy="21" r="4" fill="#fbbf24"/>
+            </svg>
+          </div>
+
+          <div class="zone-info">
+            <h3>Поясница</h3>
+            <p>Снять тяжесть от долгого сидения и мягко разгрузить таз</p>
+            <div class="zone-meta">
+              <span class="tag">⏱ 2 мин 15 сек</span>
+              <span class="tag">🪑 Стул и стол</span>
+            </div>
+          </div>
+          <div class="arrow-btn">→</div>
+        </div>
+
+        <div class="zone-card" onclick="startZone('upper_back')">
+          <div class="zone-icon" style="border-radius: 50%; background: #091326; box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);">
+            <svg width="38" height="38" viewBox="0 0 42 42">
+              <circle cx="21" cy="21" r="15" stroke="#1e293b" stroke-width="4.5" fill="none"/>
+              <path d="M21 6 A15 15 0 1 1 6 21" stroke="#10b981" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <circle cx="21" cy="21" r="4" fill="#34d399"/>
+            </svg>
+          </div>
+
+          <div class="zone-info">
+            <h3>Между лопаток</h3>
+            <p>Раскрыть грудной отдел, убрать сутулость и «панцирь»</p>
+            <div class="zone-meta">
+              <span class="tag">⏱ 2 мин 15 сек</span>
+              <span class="tag">🪑 Сидя в кресле</span>
+            </div>
+          </div>
+          <div class="arrow-btn">→</div>
+        </div>
+
+        <div class="zone-card" onclick="startZone('neck')">
+          <div class="zone-icon" style="border-radius: 50%; background: #091326; box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);">
+            <svg width="38" height="38" viewBox="0 0 42 42">
+              <circle cx="21" cy="21" r="15" stroke="#1e293b" stroke-width="4.5" fill="none"/>
+              <path d="M21 6 A15 15 0 1 1 12 9" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+              <circle cx="21" cy="21" r="4" fill="#7dd3fc"/>
+            </svg>
+          </div>
+
+          <div class="zone-info">
+            <h3>Шея и плечи</h3>
+            <p>Убрать зажим после монитора и телефона, опустить плечи</p>
+            <div class="zone-meta">
+              <span class="tag">⏱ 2 мин</span>
+              <span class="tag">🪑 Не вставая</span>
+            </div>
+          </div>
+          <div class="arrow-btn">→</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-workout" class="screen">
+      <div class="workout-top">
+        <button class="back-btn" onclick="prevExercise()">← Назад</button>
+        <div class="step-indicator" id="step-indicator">Упражнение 1 из 3</div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+
+      <div class="anim-stage">
+        <span class="place-badge" id="ex-place">Сидя на стуле</span>
+        <div id="anim-container"></div>
+      </div>
+
+      <div class="exercise-card">
+        <h2 id="ex-title">Название упражнения</h2>
+        <div class="cue-box">
+          <span class="cue-label">Как двигаемся</span>
+          <p id="ex-how">Описание техники</p>
+        </div>
+        <div class="cue-box feeling">
+          <span class="cue-label">Что должны почувствовать</span>
+          <p id="ex-feel">Ощущения в теле</p>
+        </div>
+      </div>
+
+      <div class="timer-panel">
+        <div>
+          <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Осталось</div>
+          <div class="timer-display" id="timer-display">00:45</div>
+        </div>
+        <div class="timer-controls">
+          <button class="btn-secondary" onclick="prevExercise()">← Назад</button>
+          <button class="btn-primary" id="btn-toggle" onclick="toggleTimer()">Пауза</button>
+          <button class="btn-secondary" onclick="nextExercise()">Дальше →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="screen-finish" class="screen">
+     <button class="back-btn" style="margin-bottom: 12px;" onclick="goHome()">← Назад</button>
+      <div class="finish-box">
+        <div class="finish-emoji">✨</div>
+        <h2>Отличная работа!</h2>
+        <p>Кровоток запущен, мышцы получили мягкий тонус без перегруза. Даже 3 минуты такого движения спасают спину от статики.</p>
+        <button class="share-btn" onclick="shareApp()">📤 Отправить коллеге, который много сидит</button>
+        <button class="btn-secondary" style="width: 100%;" onclick="goHome()">Вернуться к выбору зон</button>
+      </div>
+    </div>
+
+    
+
+    <div id="screen-info" class="screen">
+     <button class="back-btn" style="margin-bottom: 12px;" onclick="goHome()">← Назад</button>
+      <div class="header">
+        <div class="greeting">
+          <h1>О разминках</h1>
+          <p>Правила комфортного движения</p>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <h3>Главный принцип — без боли</h3>
+        <p>Все упражнения подобраны так, чтобы вы могли сделать их в обычной одежде прямо у рабочего стола. Двигайтесь на 6–7 баллов из 10 по амплитуде: должно появляться приятное тепло и лёгкость, а не резкое натяжение.</p>
+      </div>
+
+      <div class="info-card">
+        <h3>Когда нужно остановиться</h3>
+        <p>Комплексы созданы для снятия усталости и профилактики застоя. Если вы чувствуете острую, простреливающую боль, головокружение или онемение — прекратите движение и обратитесь к врачу.</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
+      <span class="nav-icon">🧘‍♂️</span>
+      <span>Разминки</span>
+    </button>
+ 
+    <button class="nav-item" id="nav-info" onclick="switchTab('info')">
+      <span class="nav-icon">📘</span>
+      <span>Памятка</span>
+    </button>
+  </nav>
+  <script>
+    var WORKOUTS = {
+      lower_back: [
+        {
+          title: "«Тазовые часы» сидя на стуле",
+          place: "🪑 Сидя на краю стула",
+          duration: 45,
+          file: "1.mp4",
+          how: "Сядьте ближе к краю стула, стопы плотно на полу. На вдохе плавно перекатите таз чуть вперёд (лёгкий прогиб), на выдохе — мягко подкрутите копчик под себя, округляя низ спины.",
+          feel: "Расслабление поясницы и снятие скованности без резких движений.",
+          anim: "pelvis"
+        },
+        {
+          title: "Вытяжение спины с опорой на стол",
+          place: "🧍 Стоя у рабочего стола",
+          duration: 45,
+          file: "2.mp4",
+          how: "Положите ладони на край стола, отойдите на шаг назад и слегка согните колени. Тянитесь тазом назад, позволяя спине и рукам вытянуться в одну длинную линию.",
+          feel: "Приятная разгрузка позвоночника и лёгкое вытяжение задней линии ног.",
+          anim: "desk"
+        },
+        {
+          title: "Мягкий подъём колена у стола",
+          place: "🧍 Стоя с опорой рукой",
+          duration: 45,
+          file: "3.mp4",
+          how: "Придерживаясь одной рукой за край стола, плавно поднимите согнутое колено до уровня таза, задержитесь на 2 секунды и опустите. Чередуйте ноги.",
+          feel: "Включение глубоких мышц живота и таза, возвращение лёгкого тонуса.",
+          anim: "knee"
+        }
+      ],
+      upper_back: [
+        {
+          title: "«Обними себя — раскрой крылья»",
+          place: "🪑 Сидя в кресле",
+          duration: 45,
+          file: "4.mp4",
+          how: "На выдохе обхватите себя руками за плечи и плавно округлите верх спины, разводя лопатки. На вдохе широко раскройте руки в стороны и тянитесь грудиной вперёд.",
+          feel: "Приятное тепло и свобода между лопатками.",
+          anim: "wings"
+        },
+        {
+          title: "Буква «W» у спинки кресла",
+          place: "🪑 Сидя ровно",
+          duration: 45,
+          file: "5.mp4",
+          how: "Поднимите согнутые в локтях руки в стороны (как буква W) и плавно потяните локти вниз и чуть назад, словно опускаете лопатки в задние карманы.",
+          feel: "Уходит напряжение с верхней части спины, плечи сами опускаются вниз.",
+          anim: "wings"
+        },
+        {
+          title: "Поворот «Открытая книга» сидя",
+          place: "🪑 Сидя в кресле",
+          duration: 45,
+          file: "6.mp4",
+          how: "Положите правую ладонь на внешнюю сторону левого бедра, а левой рукой мягко возьмитесь за спинку стула. На выдохе плавно разверните грудную клетку влево. Поменяйте сторону.",
+          feel: "Комфортное вращение в грудном отделе, после которого легче дышать.",
+          anim: "pelvis"
+        }
+      ],
+             neck: [
+        {
+          title: "Тающие плечи",
+          place: "🪑 Сидя или стоя",
+          duration: 40,
+          file: "7.mp4",
+          how: "На вдохе поднимите плечи к ушам, на выдохе уведите их назад и плавно опустите вниз, задержавшись в нижней точке на 3 секунды.",
+          feel: "С плеч спадает тяжёлый «панцирь», уходит статическое напряжение.",
+          anim: "shoulders"
+        },
+        {
+          title: "Лёгкий затылок",
+          place: "🪑 Сидя ровно",
+          duration: 40,
+          file: "8.mp4",
+          how: "Смотрите прямо перед собой и мягко сдвиньте голову строго горизонтально назад (не запрокидывая вверх), выравнивая затылок по линии спины.",
+          feel: "Лёгкое вытяжение задней поверхности шеи после экрана монитора.",
+          anim: "neck"
+        },
+        {
+          title: "Вытяжение боковой линии шеи",
+          place: "🪑 Сидя на стуле",
+          duration: 40,
+          file: "9.mp4",
+          how: "Возьмитесь правой рукой снизу за край сиденья стула (чтобы плечо не поднималось), а голову мягко наклоните влево. Через 20 секунд поменяйте сторону.",
+          feel: "Тягучее, спокойное расслабление боковой линии шеи без рывков.",
+          anim: "head"
+        }
+      ],
+
+      express: [
+        {
+          title: "Тающие плечи",
+          place: "🪑 Сидя или стоя",
+          duration: 40,
+          file: "7.mp4",
+          how: "На вдохе поднимите плечи к ушам, на выдохе уведите их назад и плавно опустите вниз, задержавшись в нижней точке на 3 секунды.",
+          feel: "С плеч спадает тяжёлый «панцирь», уходит статическое напряжение.",
+          anim: "shoulders"
+        },
+        {
+          title: "«Обними себя — раскрой крылья»",
+          place: "🪑 Сидя в кресле",
+          duration: 40,
+          file: "4.mp4",
+          how: "На выдохе обхватите себя руками за плечи и плавно округлите верх спины, разводя лопатки. На вдохе широко раскройте руки в стороны и тянитесь грудиной вперёд.",
+          feel: "Приятное тепло и свобода между лопатками.",
+          anim: "wings"
+        },
+        {
+          title: "Вытяжение спины с опорой на стол",
+          place: "🧍 Стоя у рабочего стола",
+          duration: 40,
+          file: "2.mp4",
+          how: "Положите ладони на край стола, отойдите на шаг назад и слегка согните колени. Тянитесь тазом назад, позволяя спине и рукам вытянуться в одну длинную линию.",
+          feel: "Приятная разгрузка позвоночника и лёгкое вытяжение задней линии ног.",
+          anim: "desk"
+        }
+      ]
+
+    };
+
+    function getAnimSVG(type) {
+      var head = '<circle cx="100" cy="45" r="14" fill="#38bdf8" opacity="0.9"/>';
+      if (type === "pelvis") {
+        return '<svg width="200" height="160" viewBox="0 0 200 160"><line x1="65" y1="125" x2="135" y2="125" stroke="#475569" stroke-width="6" stroke-linecap="round"/>' + head + '<g class="anim-pelvis"><path d="M100 62 L100 115 L128 115" stroke="#7dd3fc" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="108" r="12" fill="#38bdf8" class="pulse-zone"/></g></svg>';
+      }
+      if (type === "desk") {
+        return '<svg width="200" height="160" viewBox="0 0 200 160"><rect x="135" y="88" width="45" height="6" rx="3" fill="#64748b"/><line x1="155" y1="94" x2="155" y2="145" stroke="#475569" stroke-width="5" stroke-linecap="round"/><g class="anim-desk-stretch"><circle cx="105" cy="70" r="12" fill="#38bdf8"/><path d="M140 88 L108 82 L75 95 L75 142" stroke="#7dd3fc" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="82" cy="92" r="12" fill="#34d399" class="pulse-zone"/></g></svg>';
+      }
+      if (type === "knee") {
+        return '<svg width="200" height="160" viewBox="0 0 200 160"><rect x="130" y="85" width="40" height="6" rx="3" fill="#64748b"/>' + head + '<path d="M100 62 L100 105 L100 145" stroke="#7dd3fc" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M100 75 L135 85" stroke="#7dd3fc" stroke-width="6" stroke-linecap="round"/><g class="anim-knee"><path d="M100 105 L125 125 L125 145" stroke="#38bdf8" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+      }
+      if (type === "wings") {
+        return '<svg width="200" height="160" viewBox="0 0 200 160">' + head + '<path d="M100 62 L100 125" stroke="#7dd3fc" stroke-width="8" stroke-linecap="round"/><circle cx="100" cy="82" r="13" fill="#38bdf8" class="pulse-zone"/><g class="anim-wings"><path d="M62 72 L82 82 L118 82 L138 72" stroke="#38bdf8" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+      }
+      if (type === "shoulders") {
+        return '<svg width="200" height="160" viewBox="0 0 200 160">' + head + '<path d="M100 60 L100 130" stroke="#7dd3fc" stroke-width="8" stroke-linecap="round"/><g class="anim-shoulders"><path d="M66 82 Q100 72 134 82" stroke="#38bdf8" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="72" cy="80" r="9" fill="#34d399" class="pulse-zone"/><circle cx="128" cy="80" r="9" fill="#34d399" class="pulse-zone"/></g></svg>';
+      }
+      if (type === "neck") {
+        return '<svg width="200" height="160" viewBox="0 0 200 160"><path d="M95 75 L95 135" stroke="#7dd3fc" stroke-width="9" stroke-linecap="round"/><circle cx="95" cy="68" r="11" fill="#38bdf8" class="pulse-zone"/><g class="anim-neck-slide"><circle cx="98" cy="46" r="15" fill="#38bdf8"/></g></svg>';
+      }
+      return '<svg width="200" height="160" viewBox="0 0 200 160"><path d="M68 85 Q100 78 132 85" stroke="#7dd3fc" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M100 68 L100 130" stroke="#7dd3fc" stroke-width="8" stroke-linecap="round"/><circle cx="114" cy="68" r="10" fill="#34d399" class="pulse-zone"/><g class="anim-head-tilt"><circle cx="100" cy="45" r="15" fill="#38bdf8"/></g></svg>';
+    }
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor('#0d1b36');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#0b162c');
+      var user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (user && user.first_name) {
+        document.getElementById('user-greeting').innerText = 'Привет, ' + user.first_name + '! 👋';
+      }
+    }
+
+    function updateStreakDisplay() {
+      var streak = parseInt(localStorage.getItem('antised_streak') || '0', 10);
+      document.getElementById('streak-count').innerText = streak + ' дн.';
+    }
+    updateStreakDisplay();
+
+    function markTodayCompleted() {
+      var today = new Date().toDateString();
+      var lastDate = localStorage.getItem('antised_last_date');
+      var streak = parseInt(localStorage.getItem('antised_streak') || '0', 10);
+      if (lastDate !== today) {
+        streak += 1;
+        localStorage.setItem('antised_streak', streak);
+        localStorage.setItem('antised_last_date', today);
+      }
+      updateStreakDisplay();
+    }
+
+    function playSoftChime() {
+      try {
+        var ctx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(528, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.8);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.8);
+      } catch (e) {}
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred('success');
+      }
+    }
+
+    var currentList = [];
+    var currentIndex = 0;
+    var timeLeft = 45;
+    var timerInterval = null;
+    var isPaused = false;
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+      document.getElementById(id).classList.add('active');
+    }
+
+    function switchTab(tab) {
+      clearInterval(timerInterval);
+      document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+      document.getElementById('nav-' + tab).classList.add('active');
+      showScreen('screen-' + tab);
+    }
+
+    function startZone(zoneKey) {
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+      currentList = WORKOUTS[zoneKey];
+      currentIndex = 0;
+      showScreen('screen-workout');
+      loadExercise();
+    }
+
+    function loadExercise() {
+      clearInterval(timerInterval);
+      var ex = currentList[currentIndex];
+      document.getElementById('step-indicator').innerText = 'Упражнение ' + (currentIndex + 1) + ' из ' + currentList.length;
+      document.getElementById('progress-fill').style.width = (((currentIndex + 1) / currentList.length) * 100) + '%';
+      document.getElementById('ex-place').innerText = ex.place;
+      document.getElementById('ex-title').innerText = ex.title;
+      document.getElementById('ex-how').innerText = ex.how;
+      document.getElementById('ex-feel').innerText = ex.feel;
+            var box = document.getElementById('anim-container');
+      if (ex.file) {
+        if (ex.file.indexOf('.gif') !== -1) {
+          box.innerHTML = '<img src="' + ex.file + '" style="width:100%; height:205px; object-fit:cover; border-radius:20px;">';
+        } else {
+          box.innerHTML = '<video src="' + ex.file + '" autoplay loop muted playsinline style="width:100%; height:205px; object-fit:cover; border-radius:20px;"></video>';
+        }
+      } else {
+        box.innerHTML = getAnimSVG(ex.anim);
+      }
+
+
+      timeLeft = ex.duration;
+      isPaused = false;
+      document.getElementById('btn-toggle').innerText = 'Пауза';
+      renderTime();
+      startCountdown();
+    }
+
+    function renderTime() {
+      var m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+      var s = String(timeLeft % 60).padStart(2, '0');
+      document.getElementById('timer-display').innerText = m + ':' + s;
+    }
+
+    function startCountdown() {
+      timerInterval = setInterval(function() {
+        if (!isPaused) {
+          timeLeft--;
+          renderTime();
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            playSoftChime();
+            nextExercise();
+          }
+        }
+      }, 1000);
+    }
+
+    function toggleTimer() {
+      isPaused = !isPaused;
+      document.getElementById('btn-toggle').innerText = isPaused ? 'Продолжить' : 'Пауза';
+    }
+    
+    function prevExercise() {
+      clearInterval(timerInterval);
+      if (currentIndex > 0) {
+        currentIndex--;
+        loadExercise();
+      } else {
+        goHome();
+      }
+    }
+
+    function nextExercise() {
+      clearInterval(timerInterval);
+      if (currentIndex + 1 < currentList.length) {
+        currentIndex++;
+        loadExercise();
+      } else {
+        playSoftChime();
+        markTodayCompleted();
+        showScreen('screen-finish');
+      }
+    }
+
+    function exitWorkout() {
+      clearInterval(timerInterval);
+      goHome();
+    }
+
+    function goHome() {
+      switchTab('home');
+    }
+
+    function shareApp() {
+      var text = encodeURIComponent("Держи классное бесплатное приложение в Телеграме — 3-минутные разминки от застоя спины и шеи прямо за столом, без коврика и подписок!");
+      var url = encodeURIComponent("https://t.me");
+      var shareLink = "https://t.me" + url + "&text=" + text;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(shareLink);
+      } else {
+        window.open(shareLink, '_blank');
+      }
+    }
+</script>
+</body>
+</html>
