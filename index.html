@@ -814,10 +814,17 @@
         <h3>Когда нужно остановиться</h3>
         <p>Комплексы созданы для снятия усталости и профилактики застоя. Если вы чувствуете острую, простреливающую боль, головокружение или онемение — прекратите движение и обратитесь к врачу.</p>
       </div>
+
+      <div class="info-card" style="text-align: center;">
+        <h3>Код тела | Движение и ресурс</h3>
+        <p style="margin-bottom: 14px;">Понятные карточки-шпаргалки про здоровье спины, силовую базу, питание и добавки без крайностей.</p>
+        <button class="gear-link" style="cursor: pointer;" onclick="openMyChannel()">Перейти в Telegram-канал →</button>
+      </div>
     </div>
   </div>
 
   <nav class="bottom-nav">
+
     <button class="nav-item active" id="nav-home" onclick="switchTab('home')">
       <span class="nav-icon">🧘‍♂️</span>
       <span>Разминки</span>
@@ -1202,7 +1209,14 @@
       }
     }
 
-
+    function openMyChannel() {
+      var link = "https://" + "t.me/" + "kod_tela_tg";
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(link);
+      } else {
+        window.open(link, '_blank');
+      }
+    }
 
 </script>
 </body>
