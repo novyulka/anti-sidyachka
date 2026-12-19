@@ -674,6 +674,12 @@
         <button class="hero-pill" onclick="startZone('express')">Экспресс 2 мин</button>
       </div>
 
+      <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(148,197,255,0.16); border-radius: 16px; padding: 10px 14px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+        <span style="font-size: 13px; color: #c5dcf8; font-weight: 500;">🔔 Напоминать в</span>
+        <input type="time" id="reminder-time" value="15:00" style="background: rgba(11,22,44,0.85); color: #ffffff; border: 1px solid rgba(56,189,248,0.45); border-radius: 10px; padding: 5px 10px; font-size: 14px; font-weight: 600; font-family: inherit;">
+        <button class="btn-primary" style="padding: 8px 14px; font-size: 12.5px; border-radius: 10px;" onclick="setCustomReminder()">Включить</button>
+      </div>
+
 
       <div class="section-title">Где сейчас тянет или затекло?</div>
 
@@ -1217,6 +1223,49 @@
         window.open(link, '_blank');
       }
     }
+        function setCustomReminder() {
+      var timeVal = document.getElementById('reminder-time').value || "15:00";
+      var parts = timeVal.split(":");
+      var hh = parts[0];
+      var mm = parts[1];
+
+      var now = new Date();
+      var y = now.getFullYear();
+      var m = String(now.getMonth() + 1).padStart(2, '0');
+      var d = String(now.getDate()).padStart(2, '0');
+
+      var host = "https://" + "t.me";
+      var appUrl = host + "/anti_sidyachka_tg_bot" + "/app";
+
+      var icsContent = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "BEGIN:VEVENT",
+        "DTSTART:" + y + m + d + "T" + hh + mm + "00",
+        "DTEND:" + y + m + d + "T" + hh + mm + "0500".slice(0, 6),
+        "RRULE:FREQ=DAILY",
+        "SUMMARY:🧘‍♂️ Анти-сидячка: 2 минуты для спины",
+        "DESCRIPTION:Пора размять шею и поясницу! Открыть таймер: " + appUrl,
+        "URL:" + appUrl,
+        "BEGIN:VALARM",
+        "TRIGGER:-PT0M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:Разминка за столом",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      var blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "razminka.ics";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
 
 </script>
 </body>
