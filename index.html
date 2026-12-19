@@ -666,19 +666,25 @@
         </div>
       </div>
 
-       <div class="hero-banner">
-       <div class="hero-banner-text">
-          <h2>Нет времени выбирать?</h2>
-          <p>Экспресс-микс на всё тело: шея, лопатки и поясница за 2 минуты.</p>
+      <div class="hero-banner" style="padding: 12px 14px; margin-bottom: 10px;">
+        <div class="hero-banner-text">
+          <h2 style="font-size: 14px; margin-bottom: 2px;">Нет времени выбирать?</h2>
+          <p style="font-size: 12px;">Экспресс-микс на всё тело за 2 минуты</p>
         </div>
         <button class="hero-pill" onclick="startZone('express')">Экспресс 2 мин</button>
       </div>
 
-      <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(148,197,255,0.16); border-radius: 16px; padding: 10px 14px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-        <span style="font-size: 13px; color: #c5dcf8; font-weight: 500;">🔔 Напоминать в</span>
-        <input type="time" id="reminder-time" value="15:00" style="background: rgba(11,22,44,0.85); color: #ffffff; border: 1px solid rgba(56,189,248,0.45); border-radius: 10px; padding: 5px 10px; font-size: 14px; font-weight: 600; font-family: inherit;">
-        <button class="btn-primary" style="padding: 8px 14px; font-size: 12.5px; border-radius: 10px;" onclick="setCustomReminder()">Включить</button>
+      <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+        <button class="btn-secondary" style="flex: 1; padding: 9px 10px; font-size: 12.5px; border-radius: 14px;" onclick="toggleReminderBox()">🔔 Напоминание</button>
+        <button class="btn-secondary" style="flex: 1; padding: 9px 10px; font-size: 12.5px; border-radius: 14px;" onclick="addToPhoneHome()">📲 На экран «Домой»</button>
       </div>
+
+      <div id="reminder-box" style="display: none; background: rgba(255,255,255,0.05); border: 1px solid rgba(56,189,248,0.28); border-radius: 14px; padding: 10px 12px; margin-bottom: 16px; align-items: center; justify-content: space-between; gap: 8px;">
+        <span style="font-size: 12.5px; color: #c5dcf8;">Во сколько напомнить:</span>
+        <input type="time" id="reminder-time" value="15:00" style="background: rgba(11,22,44,0.85); color: #fff; border: 1px solid rgba(56,189,248,0.45); border-radius: 10px; padding: 5px 8px; font-size: 13.5px; font-weight: 600; font-family: inherit;">
+        <button class="btn-primary" style="padding: 7px 12px; font-size: 12px; border-radius: 10px;" onclick="setCustomReminder()">Ок</button>
+      </div>
+
 
 
       <div class="section-title">Где сейчас тянет или затекло?</div>
@@ -1223,7 +1229,21 @@
         window.open(link, '_blank');
       }
     }
-        function setCustomReminder() {
+            function toggleReminderBox() {
+      var box = document.getElementById('reminder-box');
+      if (!box) return;
+      box.style.display = (box.style.display === 'none' || box.style.display === '') ? 'flex' : 'none';
+    }
+
+    function addToPhoneHome() {
+      if (tg && tg.addToHomeScreen) {
+        tg.addToHomeScreen();
+      } else {
+        alert("Нажмите на три точки (⋯) в правом верхнем углу окна и выберите «Добавить на экран Домой»");
+      }
+    }
+
+    function setCustomReminder() {
       var timeVal = document.getElementById('reminder-time').value || "15:00";
       var parts = timeVal.split(":");
       var hh = parts[0];
@@ -1264,6 +1284,7 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
+      toggleReminderBox();
     }
 
 
