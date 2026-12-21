@@ -657,6 +657,15 @@
   </style>
 </head>
 <body>
+    <div id="welcome-popup" style="display: none; position: fixed; inset: 0; background: rgba(7, 15, 32, 0.78); backdrop-filter: blur(6px); z-index: 999; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: linear-gradient(165deg, #13284c 0%, #0b162c 100%); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 24px; padding: 24px 20px; max-width: 340px; width: 100%; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.6);">
+      <div style="font-size: 42px; margin-bottom: 10px;">💧</div>
+      <h2 style="font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 8px;">Ваша серия разминок</h2>
+      <p id="popup-streak-text" style="font-size: 15px; color: #c5dcf8; line-height: 1.45; margin-bottom: 20px;">Пока 0 дней. Сделайте любую 2-минутную разминку сегодня, чтобы открыть серию!</p>
+      <button class="btn-primary" style="width: 100%; padding: 13px; font-size: 15px;" onclick="closeWelcomePopup()">Перейти к разминкам</button>
+    </div>
+  </div>
+
   <div class="container">
     <div id="screen-home" class="screen active">
             <div class="header" style="margin-bottom: 12px;">
@@ -1297,6 +1306,20 @@
       toggleReminderBox();
     }
 
+    function closeWelcomePopup() {
+      var p = document.getElementById('welcome-popup');
+      if (p) p.style.display = 'none';
+    }
+
+    (function showWelcomeOnOpen() {
+      var streak = parseInt(localStorage.getItem('antised_streak') || '0', 10);
+      var txt = document.getElementById('popup-streak-text');
+      if (txt && streak > 0) {
+        txt.innerText = 'Отличный темп! Ваша текущая серия: ' + streak + ' дн. Продолжим сегодня?';
+      }
+      var p = document.getElementById('welcome-popup');
+      if (p) p.style.display = 'flex';
+    })();
 
 </script>
 </body>
