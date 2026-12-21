@@ -659,15 +659,16 @@
 <body>
   <div class="container">
     <div id="screen-home" class="screen active">
-      <div class="header">
+            <div class="header" style="margin-bottom: 12px;">
         <div class="greeting">
           <h1 id="user-greeting">Привет! 👋</h1>
           <p>3 минуты без коврика — и спина скажет спасибо</p>
         </div>
-        <div class="streak-badge" title="Дней с разминкой">
-          <span>💧</span>
-          <span id="streak-count">0 дн.</span>
-        </div>
+      </div>
+
+      <div style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px; padding: 9px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+        <span style="font-size: 13px; color: #c5dcf8; font-weight: 500;">💧 Ваша серия разминок</span>
+        <span id="streak-count" style="font-size: 13.5px; font-weight: 700; color: #7dd3fc;">0 дн.</span>
       </div>
 
       <div class="hero-banner" style="padding: 12px 14px; margin-bottom: 10px;">
