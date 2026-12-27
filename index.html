@@ -791,6 +791,30 @@
       display: inline-block;
       cursor: pointer;
     }
+    /* Автоматическая новогодняя тема (25 дек — 10 янв) */
+    body.ny-theme #screen-info .header {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(250, 204, 21, 0.12));
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      border-radius: 18px;
+      padding: 12px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    body.ny-theme #screen-info .header::after {
+      content: "❄️ ✨ 🎄";
+      position: absolute;
+      right: 12px;
+      top: 10px;
+      font-size: 16px;
+      opacity: 0.85;
+    }
+    body.ny-theme #screen-info .fact-box {
+      border-color: rgba(250, 204, 21, 0.45);
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.1), rgba(250, 204, 21, 0.06));
+    }
+    body.ny-theme #screen-info .fact-header {
+      color: #fde047;
+    }
 
   </style>
 </head>
@@ -1607,6 +1631,20 @@
     }
     showRandomFact();
 
+    (function applyNewYearTheme() {
+      var now = new Date();
+      var month = now.getMonth(); // 11 = декабрь, 0 = январь
+      var day = now.getDate();
+
+      var isNewYearSeason = (month === 11 && day >= 25) || (month === 0 && day <= 10);
+      if (isNewYearSeason) {
+        document.body.classList.add('ny-theme');
+        var infoTitle = document.querySelector('#screen-info .greeting h1');
+        var infoSub = document.querySelector('#screen-info .greeting p');
+        if (infoTitle) infoTitle.innerText = 'Ресурс тела 🎄';
+        if (infoSub) infoSub.innerText = 'Праздничный режим заботы о спине и энергии';
+      }
+    })();
 
 </script>
 </body>
