@@ -943,10 +943,11 @@
           <div class="zone-icon" style="border-radius: 50%; background: #091326; box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);">
             <svg width="38" height="38" viewBox="0 0 42 42">
               <circle cx="21" cy="21" r="15" stroke="#1e293b" stroke-width="4.5" fill="none"/>
-              <path d="M21 6 A15 15 0 1 1 6 21" stroke="#10b981" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-              <circle cx="21" cy="21" r="4" fill="#34d399"/>
+              <circle id="ring-lower_back" cx="21" cy="21" r="15" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" fill="none" stroke-dasharray="94.2" stroke-dashoffset="62" transform="rotate(-90 21 21)" style="transition: stroke-dashoffset 0.6s ease;"/>
+              <circle id="dot-center-lower_back" cx="21" cy="21" r="4" fill="#fbbf24"/>
             </svg>
           </div>
+
 
           <div class="zone-info">
             <h3>Между лопаток</h3>
@@ -959,12 +960,12 @@
           <div class="arrow-btn">→</div>
         </div>
 
-        <div class="zone-card" onclick="startZone('neck')">
+               <div class="zone-card" onclick="startZone('neck')">
           <div class="zone-icon" style="border-radius: 50%; background: #091326; box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);">
             <svg width="38" height="38" viewBox="0 0 42 42">
               <circle cx="21" cy="21" r="15" stroke="#1e293b" stroke-width="4.5" fill="none"/>
-              <path d="M21 6 A15 15 0 1 1 12 9" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" fill="none"/>
-              <circle cx="21" cy="21" r="4" fill="#7dd3fc"/>
+              <circle id="ring-neck" cx="21" cy="21" r="15" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" fill="none" stroke-dasharray="94.2" stroke-dashoffset="62" transform="rotate(-90 21 21)" style="transition: stroke-dashoffset 0.6s ease;"/>
+              <circle id="dot-center-neck" cx="21" cy="21" r="4" fill="#7dd3fc"/>
             </svg>
           </div>
 
@@ -978,6 +979,7 @@
           </div>
           <div class="arrow-btn">→</div>
         </div>
+
        </div>
        <div style="display: flex; gap: 8px; margin-bottom: 16px;">
         <button class="btn-secondary" style="flex: 1; padding: 9px 10px; font-size: 12.5px; border-radius: 14px;" onclick="toggleReminderBox()">🔔 Напоминание</button>
@@ -1269,21 +1271,28 @@
     }
     updateStreakDisplay();
 
-        function updateDailyTracker() {
+            function updateDailyTracker() {
       var today = new Date().toDateString();
       var savedDate = localStorage.getItem('antised_daily_date');
-      var count = parseInt(localStorage.getItem('antised_daily_count') || '0', 10);
-      if (savedDate !== today) {
-        count = 0;
+      var completedZones = [];
+
+      if (savedDate === today) {
+        try {
+          completedZones = JSON.parse(localStorage.getItem('antised_done_zones') || '[]');
+        } catch (e) { completedZones = []; }
+      } else {
         localStorage.setItem('antised_daily_date', today);
-        localStorage.setItem('antised_daily_count', '0');
+        localStorage.setItem('antised_done_zones', '[]');
       }
+
+      var count = completedZones.length;
       var txt = document.getElementById('daily-text');
       if (txt) {
         txt.innerHTML = count >= 3
-          ? 'Сегодня: <strong>' + count + ' из 3</strong> • Цель выполнена! 🎉'
+          ? 'Сегодня: <strong>3 из 3</strong> • Все зоны размяты! 🎉'
           : 'Сегодня: <strong>' + count + ' из 3</strong> разминок';
       }
+
       for (var i = 1; i <= 3; i++) {
         var dot = document.getElementById('dot-' + i);
         if (dot) {
@@ -1291,25 +1300,23 @@
           else dot.classList.remove('done');
         }
       }
+
+      var allZones = ['lower_back', 'upper_back', 'neck'];
+      allZones.forEach(function(z) {
+        var ring = document.getElementById('ring-' + z);
+        var centerDot = document.getElementById('dot-center-' + z);
+        if (ring && centerDot) {
+          if (completedZones.indexOf(z) !== -1) {
+            ring.setAttribute('stroke-dashoffset', '0'); // Замыкаем кольцо на 100%
+            centerDot.setAttribute('r', '6.5'); // Увеличиваем центральную точку
+          } else {
+            ring.setAttribute('stroke-dashoffset', '62'); // Оставляем кольцо открытым на треть
+            centerDot.setAttribute('r', '4');
+          }
+        }
+      });
     }
     updateDailyTracker();
-
-        function selectMood(btn, message) {
-      var btnsBox = btn.parentElement;
-      if (btnsBox) btnsBox.style.display = 'none';
-
-      var titleEl = document.querySelector('.checkin-title');
-      if (titleEl) titleEl.innerText = 'Вы отметили: ' + btn.innerText;
-
-      var reply = document.getElementById('checkin-reply');
-      if (reply) {
-        reply.innerText = message;
-        reply.style.display = 'block';
-      }
-      if (tg && tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred('light');
-      }
-    }
 
     function markTodayCompleted() {
       var today = new Date().toDateString();
@@ -1322,14 +1329,30 @@
       }
       updateStreakDisplay();
 
-      var dailyDate = localStorage.getItem('antised_daily_date');
-      var count = (dailyDate === today) ? parseInt(localStorage.getItem('antised_daily_count') || '0', 10) : 0;
-      count += 1;
+      var savedDate = localStorage.getItem('antised_daily_date');
+      var completedZones = [];
+      if (savedDate === today) {
+        try {
+          completedZones = JSON.parse(localStorage.getItem('antised_done_zones') || '[]');
+        } catch (e) { completedZones = []; }
+      }
+
+      if (currentZoneKey === 'express') {
+        var allZones = ['lower_back', 'upper_back', 'neck'];
+        for (var i = 0; i < allZones.length; i++) {
+          if (completedZones.indexOf(allZones[i]) === -1) {
+            completedZones.push(allZones[i]);
+            break;
+          }
+        }
+      } else if (currentZoneKey && completedZones.indexOf(currentZoneKey) === -1) {
+        completedZones.push(currentZoneKey);
+      }
+
       localStorage.setItem('antised_daily_date', today);
-      localStorage.setItem('antised_daily_count', count);
+      localStorage.setItem('antised_done_zones', JSON.stringify(completedZones));
       updateDailyTracker();
 
-      // Возвращаем кнопки и заголовок в исходный вид для следующей разминки
       var btnsBox = document.querySelector('.checkin-btns');
       if (btnsBox) btnsBox.style.display = 'flex';
       var titleEl = document.querySelector('.checkin-title');
@@ -1360,6 +1383,7 @@
     }
 
     var currentList = [];
+    var currentZoneKey = '';
     var currentIndex = 0;
     var timeLeft = 45;
     var timerInterval = null;
@@ -1378,6 +1402,7 @@
     }
 
     function startZone(zoneKey) {
+      currentZoneKey = zoneKey;
       if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
       currentList = WORKOUTS[zoneKey];
       currentIndex = 0;
