@@ -1164,9 +1164,13 @@
     }
     updateDailyTracker();
 
-    function selectMood(btn, message) {
-      document.querySelectorAll('.mood-btn').forEach(function(b) { b.classList.remove('selected'); });
-      btn.classList.add('selected');
+        function selectMood(btn, message) {
+      var btnsBox = btn.parentElement;
+      if (btnsBox) btnsBox.style.display = 'none';
+
+      var titleEl = document.querySelector('.checkin-title');
+      if (titleEl) titleEl.innerText = 'Вы отметили: ' + btn.innerText;
+
       var reply = document.getElementById('checkin-reply');
       if (reply) {
         reply.innerText = message;
@@ -1195,11 +1199,15 @@
       localStorage.setItem('antised_daily_count', count);
       updateDailyTracker();
 
-      // Сбрасываем выбор настроения для новой тренировки
-      document.querySelectorAll('.mood-btn').forEach(function(b) { b.classList.remove('selected'); });
+      // Возвращаем кнопки и заголовок в исходный вид для следующей разминки
+      var btnsBox = document.querySelector('.checkin-btns');
+      if (btnsBox) btnsBox.style.display = 'flex';
+      var titleEl = document.querySelector('.checkin-title');
+      if (titleEl) titleEl.innerText = 'Как ощущения в спине сейчас?';
       var reply = document.getElementById('checkin-reply');
       if (reply) reply.style.display = 'none';
     }
+
 
 
     function playSoftChime() {
