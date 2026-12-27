@@ -791,30 +791,26 @@
       display: inline-block;
       cursor: pointer;
     }
-    /* Автоматическая новогодняя тема (25 дек — 10 янв) */
-    body.ny-theme #screen-info .header {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(250, 204, 21, 0.12));
-      border: 1px solid rgba(250, 204, 21, 0.3);
-      border-radius: 18px;
-      padding: 12px 14px;
-      position: relative;
-      overflow: hidden;
-    }
-    body.ny-theme #screen-info .header::after {
-      content: "❄️ ✨ 🎄";
-      position: absolute;
-      right: 12px;
-      top: 10px;
-      font-size: 16px;
-      opacity: 0.85;
-    }
-    body.ny-theme #screen-info .fact-box {
+        /* Автоматическая новогодняя тема для всего приложения (25 дек — 10 янв) */
+    body.ny-theme .streak-badge {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(250, 204, 21, 0.18));
       border-color: rgba(250, 204, 21, 0.45);
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.1), rgba(250, 204, 21, 0.06));
-    }
-    body.ny-theme #screen-info .fact-header {
       color: #fde047;
     }
+    body.ny-theme .hero-banner {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.32), rgba(250, 204, 21, 0.14));
+      border-color: rgba(250, 204, 21, 0.35);
+      position: relative;
+    }
+    body.ny-theme .fact-box {
+      border-color: rgba(250, 204, 21, 0.45);
+      border-left-color: #facc15;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.12), rgba(250, 204, 21, 0.08));
+    }
+    body.ny-theme .fact-header {
+      color: #fde047;
+    }
+
 
   </style>
 </head>
@@ -1014,12 +1010,6 @@
 
     <div id="screen-info" class="screen">
      <button class="back-btn" style="margin-bottom: 12px;" onclick="goHome()">← Назад</button>
-      <div class="header">
-        <div class="greeting">
-          <h1>Ресурс тела</h1>
-          <p>Правила комфортного движения</p>
-        </div>
-      </div>
       <div class="fact-box">
         <div class="fact-top">
           <span class="fact-header">⚡ Код тела • Карточка ресурса</span>
@@ -1631,20 +1621,19 @@
     }
     showRandomFact();
 
-    (function applyNewYearTheme() {
+   (function applyNewYearTheme() {
       var now = new Date();
-      var month = now.getMonth(); // 11 = декабрь, 0 = январь
+      var month = now.getMonth();
       var day = now.getDate();
 
       var isNewYearSeason = (month === 11 && day >= 25) || (month === 0 && day <= 10);
       if (isNewYearSeason) {
         document.body.classList.add('ny-theme');
-        var infoTitle = document.querySelector('#screen-info .greeting h1');
-        var infoSub = document.querySelector('#screen-info .greeting p');
-        if (infoTitle) infoTitle.innerText = 'Ресурс тела 🎄';
-        if (infoSub) infoSub.innerText = 'Праздничный режим заботы о спине и энергии';
+        var heroTitle = document.querySelector('.hero-banner-text h2');
+        if (heroTitle) heroTitle.innerText = 'Нет времени выбирать? 🎄';
       }
     })();
+
 
 </script>
 </body>
