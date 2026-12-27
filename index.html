@@ -1716,6 +1716,22 @@
         if (heroTitle) heroTitle.innerText = 'Нет времени выбирать? 🎄';
       }
     })();
+    function selectMood(btn, message) {
+      var btnsBox = btn.parentElement;
+      if (btnsBox) btnsBox.style.display = 'none';
+
+      var titleEl = document.querySelector('.checkin-title');
+      if (titleEl) titleEl.innerText = 'Вы отметили: ' + btn.innerText;
+
+      var reply = document.getElementById('checkin-reply');
+      if (reply) {
+        reply.innerText = message;
+        reply.style.display = 'block';
+      }
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
+      }
+    }
 
 
 </script>
