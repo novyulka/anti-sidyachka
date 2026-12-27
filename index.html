@@ -654,6 +654,96 @@
     .nav-icon {
       font-size: 20px;
     }
+      /* Дневной трекер прогресса */
+    .daily-tracker {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(125, 211, 252, 0.2);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .daily-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .daily-label strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .daily-dots {
+      display: flex;
+      gap: 7px;
+    }
+    .daily-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(148, 197, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: transparent;
+      transition: all 0.25s ease;
+    }
+    .daily-dot.done {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: var(--mint);
+      color: var(--mint);
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.25);
+    }
+
+    /* Чек-ин ощущений на финальном экране */
+    .checkin-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(148, 197, 255, 0.16);
+      border-radius: 18px;
+      padding: 14px 12px;
+      margin-bottom: 18px;
+    }
+    .checkin-title {
+      font-size: 13px;
+      color: var(--accent-soft);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .checkin-btns {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .mood-btn {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 197, 255, 0.2);
+      color: var(--text-main);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mood-btn.selected {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #ffffff;
+      transform: scale(1.03);
+    }
+    .checkin-reply {
+      font-size: 12.5px;
+      color: var(--mint);
+      margin-top: 10px;
+      line-height: 1.4;
+      display: none;
+    }
+
   </style>
 </head>
 <body>
@@ -670,7 +760,7 @@
 
   <div class="container">
     <div id="screen-home" class="screen active">
-       <div class="header">
+      <div class="header">
         <div class="greeting">
           <h1 id="user-greeting">Привет! 👋</h1>
           <p>2 минуты без коврика — и спина скажет спасибо</p>
@@ -681,8 +771,17 @@
         </div>
       </div>
 
+      <div class="daily-tracker">
+        <div class="daily-label" id="daily-text">Сегодня: <strong>0 из 3</strong> разминок</div>
+        <div class="daily-dots">
+          <div class="daily-dot" id="dot-1">✓</div>
+          <div class="daily-dot" id="dot-2">✓</div>
+          <div class="daily-dot" id="dot-3">✓</div>
+        </div>
+      </div>
 
       <div class="hero-banner" style="padding: 12px 14px; margin-bottom: 10px;">
+
         <div class="hero-banner-text">
           <h2 style="font-size: 14px; margin-bottom: 2px;">Нет времени выбирать?</h2>
           <p style="font-size: 12px;">Экспресс-микс на всё тело за 2 минуты</p>
@@ -822,6 +921,16 @@
         <div class="finish-emoji">✨</div>
         <h2>Отличная работа!</h2>
         <p>Кровоток запущен, мышцы получили мягкий тонус без перегруза. Даже 3 минуты такого движения спасают спину от статики.</p>
+         <div class="checkin-box">
+          <div class="checkin-title">Как ощущения в спине сейчас?</div>
+          <div class="checkin-btns">
+            <button class="mood-btn" onclick="selectMood(this, 'Отлично! Кровоток запущен — спине теперь гораздо легче держать осанку.')">😌 Стало легче</button>
+            <button class="mood-btn" onclick="selectMood(this, 'Супер! Приятное тепло значит, что застой в мышцах успешно разогнан.')">🔥 Приятное тепло</button>
+            <button class="mood-btn" onclick="selectMood(this, 'Класс! Кислород поступил к мозгу — можно продуктивно продолжать день.')">🧘‍♂️ Ясная голова</button>
+          </div>
+          <div class="checkin-reply" id="checkin-reply"></div>
+        </div>
+
         <button class="share-btn" onclick="shareApp()">📤 Отправить коллеге, который много сидит</button>
         <button class="btn-secondary" style="width: 100%;" onclick="goHome()">Вернуться к выбору зон</button>
       </div>
@@ -1030,6 +1139,44 @@
     }
     updateStreakDisplay();
 
+        function updateDailyTracker() {
+      var today = new Date().toDateString();
+      var savedDate = localStorage.getItem('antised_daily_date');
+      var count = parseInt(localStorage.getItem('antised_daily_count') || '0', 10);
+      if (savedDate !== today) {
+        count = 0;
+        localStorage.setItem('antised_daily_date', today);
+        localStorage.setItem('antised_daily_count', '0');
+      }
+      var txt = document.getElementById('daily-text');
+      if (txt) {
+        txt.innerHTML = count >= 3
+          ? 'Сегодня: <strong>' + count + ' из 3</strong> • Цель выполнена! 🎉'
+          : 'Сегодня: <strong>' + count + ' из 3</strong> разминок';
+      }
+      for (var i = 1; i <= 3; i++) {
+        var dot = document.getElementById('dot-' + i);
+        if (dot) {
+          if (i <= count) dot.classList.add('done');
+          else dot.classList.remove('done');
+        }
+      }
+    }
+    updateDailyTracker();
+
+    function selectMood(btn, message) {
+      document.querySelectorAll('.mood-btn').forEach(function(b) { b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      var reply = document.getElementById('checkin-reply');
+      if (reply) {
+        reply.innerText = message;
+        reply.style.display = 'block';
+      }
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('light');
+      }
+    }
+
     function markTodayCompleted() {
       var today = new Date().toDateString();
       var lastDate = localStorage.getItem('antised_last_date');
@@ -1040,7 +1187,20 @@
         localStorage.setItem('antised_last_date', today);
       }
       updateStreakDisplay();
+
+      var dailyDate = localStorage.getItem('antised_daily_date');
+      var count = (dailyDate === today) ? parseInt(localStorage.getItem('antised_daily_count') || '0', 10) : 0;
+      count += 1;
+      localStorage.setItem('antised_daily_date', today);
+      localStorage.setItem('antised_daily_count', count);
+      updateDailyTracker();
+
+      // Сбрасываем выбор настроения для новой тренировки
+      document.querySelectorAll('.mood-btn').forEach(function(b) { b.classList.remove('selected'); });
+      var reply = document.getElementById('checkin-reply');
+      if (reply) reply.style.display = 'none';
     }
+
 
     function playSoftChime() {
       try {
